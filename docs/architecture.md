@@ -223,11 +223,12 @@ No public API reorders Spaces, but entering fullscreen always adds the new Space
 
 ### Tests
 
-`Packages/WindowEngine/Tests/WindowEngineTests`, with Swift Testing. None of them touch real windows or sleep: `Fakes/` holds a `FakeWindow` with switches for misbehaving apps, a `FakeApplicationLocator`, a `FakeWindowList` that hides status items and other windows behind a fullscreen Space, and a `TestClock` whose sleeps advance time at once, so step timings are exact.
+`Packages/WindowEngine/Tests/WindowEngineTests`, with Swift Testing. None of them touch real windows or sleep: `Fakes/` holds a `FakeWindow` with switches for misbehaving apps, a `FakeApplicationLocator`, a `FakeStandardWindowPlacer` that records placements and keeps a fake list of fullscreen Spaces, a `FakeWindowList` that hides status items and other windows behind a fullscreen Space, and a `TestClock` whose sleeps advance time at once, so step timings are exact.
 
 | Suite | Covers |
 |---|---|
-| `WindowPlacerTests` | Every step and failure path: maximize, a fullscreen move across displays, already placed, launch, unminimize, a late move, a clamped size, fullscreen retry with backoff, reopen (background for maximized), an app that ignores `AXFullScreen` either way, a window that closes mid-step, no window, not installed, a target not in the list, display identity by id, a failed activation, cancellation |
+| `WindowPlacerTests` | Every step and failure path: maximize, a fullscreen move across displays, already placed, launch, unminimize, a late move, a clamped size, fullscreen retry with backoff, reopen (background for maximized), an app that ignores `AXFullScreen` either way, a window that closes mid-step, no window, not installed, a target not in the list, display identity by id, a failed activation, cancellation, a window in another Space (activate instead of reopen), showing a fullscreen window's Space before leaving it |
+| `FullscreenSpaceSequencerTests` | Setup apps first in setup order, other fullscreen apps moved behind them, setup apps already fullscreen reordered, nothing else to move, a duplicate setup app, carrying on after a failure, not re-entering when leaving fails, progress before each app, cancellation |
 | `ConditionPollerTests` | Timeouts, the holding time restarting on flicker, the poll interval, rethrown errors, cancellation, stable values (a missing one never is), `wholeMilliseconds` |
 | `ScreenGeometryTests` | Coordinate conversion, largest overlap, fullscreen frames below a notch, centers on a display, frame descriptions (including null and non-finite rects) |
 | `FullscreenSpaceSignalsTests` | Counting status items and other apps' windows, ignoring the placed app, overhanging and tiny windows, and other layers |

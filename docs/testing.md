@@ -9,7 +9,7 @@ All suites use **Swift Testing** (`import Testing`, `@Test`, `#expect`). CI runs
 | Target | Runs with | Covers |
 |---|---|---|
 | `macos-spaces-auto-layoutTests` | `xcodebuild … test`, or ⌘U in Xcode | The setups model, its storage, and reading app bundles |
-| `WindowEngineTests` | `swift test` in `Packages/WindowEngine` | Every window placement step and failure path (with fakes on a test clock), waits, geometry and the window-list counting |
+| `WindowEngineTests` | `swift test` in `Packages/WindowEngine` | Every window placement step and failure path (with fakes on a test clock), ordering fullscreen Spaces, waits, geometry and the window-list counting |
 | `BenchReportTests` | `swift test` in `spike` | The bench CSV and summary |
 
 None of them need Accessibility permission. None of them move real windows or read the real `setups.json`.
@@ -30,7 +30,7 @@ Some behaviour can only be seen on a real desktop. A PR that changes it lists th
 - **Accessibility permission:**
   - The terminal or Xcode running the code needs it (System Settings → Privacy & Security → Accessibility).
   - A build with a different code signature counts as a new app. Ad-hoc builds lose the permission when rebuilt.
-- **The spike CLI** ([`spike/README.md`](../spike/README.md)): `displays`, `windows`, `place` and `trace` show what one placement does. `bench` measures many placements and takes over the screen for minutes, so run it only when the change is about reliability.
+- **The spike CLI** ([`spike/README.md`](../spike/README.md)): `displays`, `windows`, `place` and `trace` show what one placement does; `fullscreen-apps` and `arrange` show the order of a display's fullscreen Spaces. `bench` measures many placements and takes over the screen for minutes, so run it only when the change is about reliability.
 - **A second display without a monitor:** create a [BetterDisplay](https://github.com/waydabber/BetterDisplay) virtual screen. Then confirm on a real monitor, because timing and display identity can differ.
 - **The app:**
   - Edit and save a setup, relaunch, and check the change is still there.

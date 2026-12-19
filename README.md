@@ -4,13 +4,24 @@ A macOS app for people who move between desks. You define **setups** (for exampl
 
 ## Status
 
-The app is currently a **setup editor**:
+Early development. The app is a **setup editor**:
 
 - It lists your setups and lets you rename them.
 - You can add apps to each display of a setup. An app can be on only one display of a setup.
 - Everything is saved to disk.
 
-The window engine that actually moves apps between displays isn't built yet. See [docs/architecture.md](docs/architecture.md#not-built-yet) for what's missing, [docs/roadmap.md](docs/roadmap.md) for what's being built next, and [docs/research/](docs/research/README.md) for the feasibility research.
+The **window engine** ([`Packages/WindowEngine`](Packages/WindowEngine)) is built and tested, but the app doesn't call it yet. It can:
+
+- Put one app's window on a chosen display, **maximized** or in **native fullscreen**, checking each step and retrying.
+- Order a display's fullscreen Spaces so the setup's apps come first, in setup order.
+
+You can try it today from the command line with the [fullscreen spike CLI](spike/README.md). Recognizing which desk you're at and applying a setup from the app are next. See [docs/architecture.md](docs/architecture.md#not-built-yet) for what's missing, [docs/roadmap.md](docs/roadmap.md) for the phases, and [docs/research/](docs/research/README.md) for the feasibility research.
+
+## How it works
+
+- **Public APIs only:** Accessibility, CoreGraphics and `NSWorkspace`. No private Spaces APIs, no Hammerspoon or yabai, no dependencies.
+- **Not sandboxed:** the Accessibility API doesn't work in the App Sandbox, so the app will ship as a notarized download rather than on the Mac App Store.
+- **Needs Accessibility permission** to move other apps' windows (System Settings → Privacy & Security → Accessibility).
 
 ## Requirements
 
@@ -19,7 +30,18 @@ The window engine that actually moves apps between displays isn't built yet. See
 
 ## Build, run, test
 
-Open `macos-spaces-auto-layout.xcodeproj` in Xcode and run the `macos-spaces-auto-layout` scheme. The command-line build, test and formatting commands are in [CLAUDE.md](CLAUDE.md#build-and-test); [docs/testing.md](docs/testing.md) explains what the tests cover.
+Open `macos-spaces-auto-layout.xcodeproj` in Xcode and run the `macos-spaces-auto-layout` scheme, or from the command line:
+
+```sh
+xcodebuild -project macos-spaces-auto-layout.xcodeproj -scheme macos-spaces-auto-layout -destination 'platform=macOS' build test
+cd Packages/WindowEngine && swift test
+```
+
+The full build, single-test and formatting commands are in [CLAUDE.md](CLAUDE.md#build-and-test); [docs/testing.md](docs/testing.md) explains what the tests cover. CI runs all of them on every pull request.
+
+## Contributing
+
+Work is tracked in [GitHub Issues](https://github.com/lucaspinheirogit/macos-spaces-auto-layout/issues), grouped into one milestone per [roadmap](docs/roadmap.md) phase. [docs/workflow.md](docs/workflow.md) covers branches, commits and pull requests, and [docs/conventions.md](docs/conventions.md) covers naming and code placement.
 
 ## Project structure
 
@@ -30,7 +52,7 @@ macos-spaces-auto-layout/          App target
   Persistence/                     DeskSetupStore (observable) and the versioned JSON file
   Views/                           Setups list, setup editor and their parts
 macos-spaces-auto-layoutTests/     Unit tests (Swift Testing) and Fixtures/ with saved-file examples
-Packages/WindowEngine/             Window engine package: displays, Accessibility, placing windows
+Packages/WindowEngine/             Window engine package: displays, Accessibility, placing windows, ordering fullscreen Spaces
 spike/                             Fullscreen spike CLI and bench (see spike/README.md)
 CLAUDE.md                          Instructions for Claude Code sessions, build and test commands
 .github/                           CI workflow and pull request template
